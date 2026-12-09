@@ -49,16 +49,32 @@ git push -u origin main
 automotive  export  market-intelligence  china  tariffs  trade-compliance  agent-skill  claude-skill  offline  dashboard  python
 ```
 
-**About** 里建议勾选：Releases。
+**About** 里建议勾选：Releases、Website（启用 Pages 后填地址）。
+
+---
+
+## 启用 GitHub Pages（在线版）
+
+仓库根目录已经放好落地页 `index.html`，启用后即可在线访问：
+
+1. 仓库 **Settings → Pages**
+2. **Source** 选 `Deploy from a branch`
+3. **Branch** 选 `main`，目录选 `/ (root)`，Save
+4. 等 1–2 分钟，访问 <https://tindoreal-commits.github.io/auto-export-intel-/>
+5. 回到仓库首页右侧 ⚙️，把 **Website** 填成上面的地址
+
+落地页点「打开工作台」进入 `assets/workbench.html`；两者都是纯静态、无外部依赖、不联网。
+
+> 如果以后把仓库改名成 `auto-export-intel`，Pages 地址会变成 `https://tindoreal-commits.github.io/auto-export-intel/`，旧地址会自动重定向。
 
 ---
 
 ## 发一个 Release
 
 1. 仓库右侧 **Releases** → **Create a new release**
-2. Tag：`v1.0.0`，Title：`v1.0.0 汽车出口情报工作台`
-3. 描述粘贴 `CHANGELOG.md` 里 1.0.0 那一段
-4. 附件上传打包好的 `auto-export-intel.zip`（方便不用 git 的人下载）
+2. Tag：`v1.0.0`（已推送），Title：`v1.0.0 汽车出口情报工作台`
+3. 描述直接粘 [`docs/release-v1.0.0.md`](docs/release-v1.0.0.md) 的内容（已按 Release 排版写好，含截图、验证与安装说明）
+4. 附件上传打包好的 `auto-export-intel-v1.0.0.zip`（方便不用 git 的人下载）
 5. Publish
 
 ---
@@ -66,7 +82,9 @@ automotive  export  market-intelligence  china  tariffs  trade-compliance  agent
 ## 发布后自检
 
 - [ ] 首页 README 渲染正常，四张截图都能显示
+- [ ] **在线版**能打开，落地页「打开工作台」能进入十页看板
 - [ ] Actions 里 `CI` 是绿色（Python + Node 两个矩阵）
+- [ ] Releases 里有 `v1.0.0`，附件可下载
 - [ ] 点 `assets/workbench.html` → **Raw** → 另存为 → 双击能打开
 - [ ] `SKILL.md` 在根目录，frontmatter 的 `name` 与仓库名、目录名一致
 - [ ] `data/seed.json` 可以正常预览（GitHub 会按 JSON 渲染）

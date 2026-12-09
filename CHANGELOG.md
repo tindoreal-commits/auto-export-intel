@@ -2,6 +2,18 @@
 
 所有值得注意的变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号用语义化版本。
 
+## [Unreleased]
+
+### 新增
+
+- **GitHub Pages 落地页** `index.html`：单文件、无外部依赖，介绍十页看板、六步循环、数据口径与三种打开方式，可直接跳转工作台对应页面。
+- **Release 文案** `docs/release-v1.0.0.md`：按 GitHub Release 排版的发布说明，含截图、验证结果与安装方式。
+
+### 变更
+
+- README「相关项目」改为分工表，明确「情报定方向、风控守底线」的配合顺序，并补在线版入口。
+- PUBLISH 增加 GitHub Pages 启用步骤与 Release 文案引用。
+
 ## [1.0.0] - 2026-12-09
 
 ### 新增

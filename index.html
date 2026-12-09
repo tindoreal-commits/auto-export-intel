@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汽车出口情报工作台 · Auto Export Intelligence</title>
+<meta name="description" content="十个页面，一条链路：政策、海关数据、海外工厂、市场评分、内容分发。单文件离线工作台，可作 Agent Skill，数据只存在你的浏览器里。">
+<meta name="theme-color" content="#080a0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="汽车出口情报工作台">
+<meta property="og:description" content="把出口情报做成每天能跑一遍的工作台。十页一屏，离线可用，可作 Agent Skill。">
+<meta property="og:image" content="https://raw.githubusercontent.com/tindoreal-commits/auto-export-intel-/main/assets/preview-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b9dff'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='14' font-weight='700' fill='%23080a0d' text-anchor='middle'%3EAE%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #080a0d;
+    --panel: #0d1117;
+    --panel-2: #11161e;
+    --line: #1d2531;
+    --line-2: #2a3442;
+    --text: #eef3f9;
+    --muted: #95a3b5;
+    --dim: #5d6a7b;
+    --accent: #5b9dff;
+    --warm: #e0b15e;
+    --green: #43c08d;
+    --mono: "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+    --sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    --wrap: 1160px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(91, 157, 255, 0.28); }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  code { font-family: var(--mono); font-size: 0.9em; }
+
+  .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(8, 10, 13, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-in {
+    display: flex; align-items: center; gap: 22px;
+    height: 64px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--accent); color: #06101f; font-weight: 800; font-size: 11px; letter-spacing: 0.04em;
+  }
+  .brand-name { font-size: 14px; font-weight: 650; letter-spacing: 0.01em; }
+  .brand-sub { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--dim); margin-top: 1px; }
+  .nav-links { display: flex; align-items: center; gap: 24px; }
+  .nav-links a { font-size: 13px; color: var(--muted); transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 38px; padding: 0 16px; border-radius: 8px; font-size: 13.5px; font-weight: 550;
+    border: 1px solid transparent; transition: 0.15s; white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #06101f; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { border-color: var(--line-2); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--muted); background: var(--panel); }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+  .arrow { font-family: var(--mono); font-size: 12px; opacity: 0.7; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    padding: 96px 0 0;
+    background:
+      radial-gradient(900px 420px at 16% -8%, rgba(91, 157, 255, 0.13), transparent 62%),
+      radial-gradient(700px 380px at 92% 0%, rgba(224, 177, 94, 0.06), transparent 60%);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 88px 88px;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), transparent 78%);
+  }
+  .hero > .wrap { position: relative; }
+  .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(67, 192, 141, 0.12); }
+  h1 {
+    font-size: clamp(40px, 6.2vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.038em;
+    font-weight: 750;
+    max-width: 15em;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede {
+    margin-top: 26px; max-width: 660px;
+    font-size: clamp(16px, 1.4vw, 18.5px); line-height: 1.7; color: var(--muted);
+  }
+  .lede b { color: var(--text); font-weight: 550; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; color: var(--dim); font-size: 12px; }
+  .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-meta i { width: 4px; height: 4px; border-radius: 50%; background: var(--line-2); }
+
+  /* ---------- screenshot ---------- */
+  .shot { margin-top: 64px; }
+  .frame {
+    border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden;
+    background: var(--panel);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  }
+  .frame-bar {
+    display: flex; align-items: center; gap: 8px;
+    height: 38px; padding: 0 14px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  }
+  .frame-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2b3543; }
+  .frame-bar i:nth-child(1) { background: #3a2f31; }
+  .frame-bar i:nth-child(2) { background: #3a382c; }
+  .frame-bar i:nth-child(3) { background: #2c3a32; }
+  .frame-url {
+    margin-left: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--dim);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+    padding: 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .frame img { width: 100%; }
+  .shot-cap { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; color: var(--dim); font-size: 11.5px; }
+
+  /* ---------- stats ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 72px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .stat { padding: 22px 18px 20px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 3px; font-size: 12px; color: var(--dim); }
+
+  /* ---------- sections ---------- */
+  section { padding: 108px 0 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 34px; }
+  .sec-head .mono { flex-shrink: 0; padding-top: 8px; }
+  h2 {
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1.15; letter-spacing: -0.03em; font-weight: 700;
+  }
+  .sec-lede { max-width: 640px; margin-top: 16px; color: var(--muted); font-size: 16px; }
+
+  /* four questions */
+  .four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 44px; }
+  .four li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .four li:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  .four .n { font-family: var(--mono); font-size: 11px; color: var(--accent); padding-top: 4px; }
+  .four b { display: block; font-size: 17px; font-weight: 600; margin-bottom: 5px; }
+  .four p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+  blockquote {
+    margin-top: 52px; padding: 22px 26px; border-left: 2px solid var(--warm);
+    background: linear-gradient(90deg, rgba(224, 177, 94, 0.06), transparent 70%);
+    color: var(--text); font-size: 17px; line-height: 1.7;
+  }
+  blockquote span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--dim); font-family: var(--mono); letter-spacing: 0.06em; }
+
+  /* pages */
+  .page-group { margin-top: 46px; }
+  .page-group:first-of-type { margin-top: 0; }
+  .group-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--dim); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .page-row {
+    display: grid; grid-template-columns: 54px minmax(0, 0.62fr) minmax(0, 1fr) 24px;
+    align-items: center; gap: 16px; padding: 17px 10px;
+    border-bottom: 1px solid var(--line); transition: background 0.15s, padding 0.15s;
+  }
+  .page-row:hover { background: var(--panel); padding-left: 16px; padding-right: 4px; }
+  .page-row .n { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .page-row b { font-size: 15.5px; font-weight: 600; }
+  .page-row p { color: var(--muted); font-size: 13.5px; }
+  .page-row .arrow { color: var(--dim); text-align: right; }
+  .page-row:hover .arrow { color: var(--accent); }
+
+  /* method */
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: 48px; border-top: 1px solid var(--line); }
+  .step { padding: 20px 18px 26px 0; border-right: 1px solid var(--line); position: relative; }
+  .step:last-child { border-right: 0; }
+  .step::before { content: ""; position: absolute; top: -1px; left: 0; width: 28px; height: 1px; background: var(--accent); }
+  .step .n { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+  .step b { display: block; margin-top: 9px; font-size: 15px; font-weight: 600; }
+  .step p { margin-top: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+  /* honesty */
+  .rules { margin-top: 42px; border-top: 1px solid var(--line); }
+  .rule { display: grid; grid-template-columns: 64px minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .rule .n { font-family: var(--mono); font-size: 11px; color: var(--dim); padding-top: 3px; }
+  .rule b { font-size: 15.5px; font-weight: 600; }
+  .rule p { color: var(--muted); font-size: 13.8px; }
+  .rule p code { color: var(--warm); }
+  .note-line { margin-top: 22px; font-size: 13px; color: var(--dim); }
+  .note-line a { color: var(--muted); border-bottom: 1px solid var(--line-2); }
+  .note-line a:hover { color: var(--text); border-color: var(--muted); }
+
+  /* quick start */
+  .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 46px; }
+  .start-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; }
+  .start-card .mono { color: var(--accent); }
+  .start-card h3 { margin-top: 10px; font-size: 16px; font-weight: 600; }
+  .start-card > p { margin-top: 6px; color: var(--muted); font-size: 13px; min-height: 42px; }
+  pre {
+    margin: 14px 0 0; padding: 13px 14px; border-radius: 8px; background: var(--bg);
+    border: 1px solid var(--line); overflow-x: auto;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.75; color: #c9d6e5;
+  }
+  pre .c { color: var(--dim); }
+  pre .k { color: var(--accent); }
+  pre .s { color: var(--green); }
+  .start-card .foot-link { margin-top: auto; padding-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .start-card .foot-link a { border-bottom: 1px solid var(--line-2); }
+  .start-card .foot-link a:hover { color: var(--text); }
+
+  /* related */
+  .related { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 44px; }
+  .rel-card { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--panel); transition: border-color 0.15s, transform 0.15s; }
+  .rel-card:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .rel-card .mono { color: var(--dim); }
+  .rel-card h3 { margin-top: 8px; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
+  .rel-card p { margin-top: 8px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  .rel-card .tag { display: inline-block; margin-top: 16px; font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: 0.08em; }
+  .rel-card.alt .tag { color: var(--warm); }
+  .rel-line { margin-top: 26px; font-size: 14px; color: var(--muted); }
+  .rel-line b { color: var(--text); font-weight: 550; }
+
+  /* footer */
+  footer { margin-top: 110px; border-top: 1px solid var(--line); }
+  .foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 30px 0 46px; }
+  .foot-in .brand { margin-right: auto; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12.5px; color: var(--dim); }
+  .foot-links a:hover { color: var(--text); }
+  .foot-note { width: 100%; font-size: 11.5px; color: var(--dim); line-height: 1.8; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .nav-links { display: none; }
+    .hero { padding-top: 64px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat { border-bottom: 1px solid var(--line); }
+    .stat:nth-child(2n) { border-right: 0; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .step { border-bottom: 1px solid var(--line); padding-right: 0; }
+    .step:nth-child(2n) { border-right: 0; }
+    .start-grid { grid-template-columns: 1fr; }
+    .start-card > p { min-height: 0; }
+    .related { grid-template-columns: 1fr; }
+    .four { grid-template-columns: 1fr; }
+    .four li:nth-child(2) { border-top: 1px solid var(--line); padding-top: 24px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 18px; }
+    h1 { font-size: clamp(30px, 8.6vw, 38px); }
+    .eyebrow .mono { font-size: 9px; letter-spacing: 0.1em; }
+    .hero-meta { gap: 6px 16px; }
+    .hero-meta i { display: none; }
+    .hero { padding-top: 48px; }
+    .brand-sub { display: none; }
+    .nav-cta .btn-ghost { display: none; }
+    .page-row { grid-template-columns: 34px 1fr 20px; gap: 10px; }
+    .page-row p { display: none; }
+    .rule { grid-template-columns: 38px 1fr; }
+    .rule p { grid-column: 2; }
+    .sec-head { flex-direction: column; gap: 6px; }
+    section { padding-top: 76px; }
+    .shot { margin-top: 42px; }
+    .shot-cap { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 640px) {
+    .br-wide { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main" style="position:absolute;left:-9999px;top:8px;background:#5b9dff;color:#06101f;padding:8px 14px;border-radius:6px;z-index:99" onfocus="this.style.left='8px'" onblur="this.style.left='-9999px'">跳到正文</a>
+
+<nav class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./">
+      <span class="brand-mark">AE</span>
+      <span>
+        <span class="brand-name">汽车出口情报工作台</span>
+        <span class="brand-sub">AUTO EXPORT INTELLIGENCE</span>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="#pages">十页</a>
+      <a href="#method">方法</a>
+      <a href="#honesty">口径</a>
+      <a href="#start">开始</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm" href="https://github.com/tindoreal-commits/auto-export-intel-">GitHub <span class="arrow">↗</span></a>
+      <a class="btn btn-primary btn-sm" href="assets/workbench.html">打开工作台 <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span class="dot"></span>
+      <span class="mono">Agent Skill · Offline Workbench · v1.0.0</span>
+    </div>
+    <h1>把出口情报做成<br><em>每天能跑一遍</em>的工作台</h1>
+    <p class="lede">十个页面，一条链路：政策、海关数据、海外工厂、市场评分、内容分发。<br class="br-wide"><b>单文件离线</b>，不需要服务器，数据只存在你的浏览器里。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="assets/workbench.html">打开工作台 <span class="arrow">→</span></a>
+      <a class="btn btn-ghost" href="SKILL.md">读 SKILL.md</a>
+      <a class="btn btn-ghost" href="https://github.com/tindoreal-commits/auto-export-intel-">在 GitHub 查看 <span class="arrow">↗</span></a>
+    </div>
+    <div class="hero-meta">
+      <span>零运行时依赖</span><i></i>
+      <span>单文件 233 KB</span><i></i>
+      <span>MIT</span><i></i>
+      <span>中文</span><i></i>
+      <span>30 项自动测试</span>
+    </div>
+  </div>
+
+  <div class="wrap shot">
+    <figure>
+      <div class="frame">
+        <div class="frame-bar"><i></i><i></i><i></i><span class="frame-url">workbench.html · 态势总览</span></div>
+        <img src="assets/preview-overview.png" alt="汽车出口情报工作台 · 态势总览页面截图" width="1422" height="804">
+      </div>
+      <figcaption class="shot-cap">
+        <span>态势总览：高影响变化、出口脉搏、区域风险、发布倒计时、今日待办</span>
+        <span>内置数据为演示快照 · 可一键替换</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>10</b><span>页面</span></div>
+      <div class="stat"><b>30</b><span>政策与准入条目</span></div>
+      <div class="stat"><b>27</b><span>海外工厂项目</span></div>
+      <div class="stat"><b>18</b><span>市场进出口与份额</span></div>
+      <div class="stat"><b>11</b><span>方法论参考</span></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">01 / 为什么</span>
+        <h2>情报不是新闻搬运。</h2>
+      </div>
+      <p class="sec-lede">一条能用于决策的情报，必须同时回答四件事。答不上来的，是线索，不是结论。</p>
+      <ol class="four">
+        <li><span class="n">01</span><div><b>哪个市场</b><p>不是「全球」，是具体国家、具体税则号、具体生效日。</p></div></li>
+        <li><span class="n">02</span><div><b>哪票货</b><p>哪款车、哪张在手订单、哪个经销商会被波及。</p></div></li>
+        <li><span class="n">03</span><div><b>多少</b><p>成本、毛利、时间，给量级，不给形容词。</p></div></li>
+        <li><span class="n">04</span><div><b>何时</b><p>生效日、过渡期、动作截止日；错过就不是机会。</p></div></li>
+      </ol>
+      <blockquote>
+        看板不替你拍板，但让分歧变得可讨论：你觉得 A 市场更好，我们来看是规模判断不同，还是准入判断不同。
+        <span>— references/scoring.md</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <section id="pages">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">02 / 十页</span>
+        <h2>一条链路，十个落点。</h2>
+      </div>
+      <p class="sec-lede">从「今天先看什么」到「发出去之后怎么样」，每个页面只回答一个问题。</p>
+
+      <div class="page-group">
+        <div class="group-label">看变化</div>
+        <a class="page-row" href="assets/workbench.html#/overview"><span class="n">01</span><b>态势总览</b><p>今天先看什么：高影响变化、区域风险、待办</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/customs"><span class="n">02</span><b>全球海关</b><p>关税、准入、二手车规则怎么变，每条带来源与置信度</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/china"><span class="n">03</span><b>国内政策</b><p>这票货能不能出、要补什么：四类卡点 + 目的国清单</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/alerts"><span class="n">04</span><b>新闻预警</b><p>今天必须知道的，按影响等级过滤，一键生成简报</p><span class="arrow">→</span></a>
+      </div>
+
+      <div class="page-group">
+        <div class="group-label">看结构</div>
+        <a class="page-row" href="assets/workbench.html#/trade"><span class="n">05</span><b>出口数据</b><p>多少、去哪、什么结构；月度 / 目的国 / 动力 / 省份 / 二手车</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/factories"><span class="n">06</span><b>海外工厂</b><p>谁在哪儿建厂、走到哪一步，产能与 SOP</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/markets"><span class="n">07</span><b>进口与销量</b><p>市场多大、谁在赢；六维机会评分与拆解</p><span class="arrow">→</span></a>
+      </div>
+
+      <div class="page-group">
+        <div class="group-label">看动作</div>
+        <a class="page-row" href="assets/workbench.html#/launches"><span class="n">08</span><b>新车发布</b><p>未来十周发什么，D-day 倒计时，一键写前瞻</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/content"><span class="n">09</span><b>内容分发</b><p>一条情报变 X / 公众号 / 小红书三套文案，可入发布队列</p><span class="arrow">→</span></a>
+        <a class="page-row" href="assets/workbench.html#/social"><span class="n">10</span><b>运营数据</b><p>发出去之后怎么样：7/30/90 天曝光、互动、点击、线索</p><span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">03 / 方法</span>
+        <h2>六步，一周一轮。</h2>
+      </div>
+      <p class="sec-lede">工作台是界面，<code>SKILL.md</code> 是流程。agent 加载后按这六步推进，人只做判断与签字。</p>
+      <div class="steps">
+        <div class="step"><span class="n">00</span><b>定题</b><p>先写「这周要决定什么」，没有决策的需求直接退回。</p></div>
+        <div class="step"><span class="n">01</span><b>取数</b><p>一手官方优先，两个来源交叉，单一来源标待核实。</p></div>
+        <div class="step"><span class="n">02</span><b>入库</b><p>一条事实源，演示与实测分开，校验后再构建。</p></div>
+        <div class="step"><span class="n">03</span><b>分析</b><p>只问变化量、影响面、时效；评分只做排序。</p></div>
+        <div class="step"><span class="n">04</span><b>出件</b><p>简报、国别手册、评分表、三平台内容。</p></div>
+        <div class="step"><span class="n">05</span><b>复盘</b><p>偏差归因到数据、假设、时机三类，写回基线。</p></div>
+      </div>
+      <p class="note-line">完整 SOP 与质检清单在 <a href="references/workflow.md">references/workflow.md</a>；数据源分级在 <a href="references/sources.md">references/sources.md</a>。</p>
+    </div>
+  </section>
+
+  <section id="honesty">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">04 / 口径</span>
+        <h2>数据诚实，是设计出来的。</h2>
+      </div>
+      <p class="sec-lede">不是写在免责声明里，而是写进字段、界面和测试里。</p>
+      <div class="rules">
+        <div class="rule"><span class="n">01</span><b>不把演示当事实</b><p>内置数据常驻「演示快照」标识，月度拆分逐行标 <code>estimated</code>，界面不会把示例说成官方单月数据。</p></div>
+        <div class="rule"><span class="n">02</span><b>同步失败不伪造</b><p>取不到就写「未获取」并保留原因，不编一条看起来像真的。工作台本身不联网，实时信号由 agent 取数后写回。</p></div>
+        <div class="rule"><span class="n">03</span><b>每个数字有出处</b><p>来源名、链接、生效日、置信度四件套；校验脚本会在缺来源、缺口径、缺 <code>estimated</code> 时直接报错。</p></div>
+      </div>
+      <p class="note-line">数据结构与约束见 <a href="data/README.md">data/README.md</a>；对外引用前请替换成本月的官方一手数据。</p>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">05 / 开始</span>
+        <h2>三种打开方式。</h2>
+      </div>
+      <p class="sec-lede">不需要 npm install，不需要服务器，不需要登录。</p>
+      <div class="start-grid">
+        <div class="start-card">
+          <span class="mono">A · 直接打开</span>
+          <h3>双击 HTML</h3>
+          <p>下载仓库后打开单文件工作台，所有数据在浏览器本地。</p>
+          <pre><span class="c"># macOS</span>
+open assets/workbench.html
+
+<span class="c"># Windows</span>
+start assets\workbench.html</pre>
+          <div class="foot-link"><a href="assets/workbench.html">立即打开 →</a></div>
+        </div>
+        <div class="start-card">
+          <span class="mono">B · 作为 Skill</span>
+          <h3>放进 skills 目录</h3>
+          <p>Claude Code、DeepSeek Harness、Codex 等支持 Agent Skills 的环境直接加载。</p>
+          <pre>git clone https://github.com/tindoreal-commits/auto-export-intel-.git
+
+<span class="c"># 放到技能目录后重启会话</span>
+~/.claude/skills/auto-export-intel/
+~/.dsh/skills/auto-export-intel/</pre>
+          <div class="foot-link"><a href="SKILL.md">看 SKILL.md →</a></div>
+        </div>
+        <div class="start-card">
+          <span class="mono">C · 命令行</span>
+          <h3>校验、导入、出报告</h3>
+          <p>Python 3.10+，零第三方依赖。</p>
+          <pre><span class="k">python</span> scripts/validate_data.py
+<span class="k">python</span> scripts/build_workbench.py
+<span class="k">python</span> scripts/import_customs.py \
+  --file my.csv --in-place
+<span class="k">python</span> scripts/score_markets.py --explain
+<span class="k">python</span> scripts/make_brief.py --days 7</pre>
+          <div class="foot-link"><a href="README.md">完整说明 →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="related">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="mono">06 / 相关</span>
+        <h2>情报定方向，风控守底线。</h2>
+      </div>
+      <p class="sec-lede">两个技能解决两个问题，可以一起装。</p>
+      <div class="related">
+        <a class="rel-card" href="https://github.com/tindoreal-commits/auto-export-intel-">
+          <span class="mono">本仓库 · Intelligence</span>
+          <h3>汽车出口情报工作台</h3>
+          <p>市场值不值得做：政策、数据、工厂、评分、内容。十页看板 + 六步循环 + 11 篇方法论。</p>
+          <span class="tag">MARKET INTELLIGENCE</span>
+        </a>
+        <a class="rel-card alt" href="https://github.com/tindoreal-commits/car-export-risk-control">
+          <span class="mono">配套 · Risk Control</span>
+          <h3>汽车出口风控</h3>
+          <p>这一票能不能做：62 条红线规则、发运前三闸、单票查核与结论口径。</p>
+          <span class="tag">DEAL-LEVEL RISK</span>
+        </a>
+      </div>
+      <p class="rel-line"><b>顺序：</b>先用情报排除不值得的市场，再用风控过每一票的具体条款。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <a class="brand" href="./">
+      <span class="brand-mark">AE</span>
+      <span><span class="brand-name">汽车出口情报工作台</span></span>
+    </a>
+    <div class="foot-links">
+      <a href="https://github.com/tindoreal-commits/auto-export-intel-">GitHub</a>
+      <a href="SKILL.md">SKILL.md</a>
+      <a href="README.md">README</a>
+      <a href="LICENSE">MIT License</a>
+    </div>
+    <p class="foot-note">
+      © 2026 tindoreal · 单文件离线工作台，数据只存在本机浏览器 · 关税、准入、认证等情报仅供参考，不构成法律、税务或报关建议，以官方最新公告为准。
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

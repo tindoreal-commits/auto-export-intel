@@ -60,6 +60,8 @@
 
 > 数据存在浏览器 `localStorage`，换浏览器或清缓存会丢；重要内容用「设置 → 导出 JSON」备份。
 
+> 在线版：<https://tindoreal-commits.github.io/auto-export-intel-/>（在仓库 **Settings → Pages** 选择 `main` / root 启用后生效）。
+
 ### 方式二：作为 Agent Skill
 
 ```bash
@@ -223,7 +225,16 @@ CI 在 Ubuntu 上跑 Python 3.11/3.12 与 Node 20/22，不需要浏览器。
 
 ## 相关项目
 
-- [car-export-risk-control](https://github.com/tindoreal-commits/car-export-risk-control) —— 单票业务的红线风控（62 条规则）。**情报管「值不值得做」，风控管「这一票能不能做」。**
+两个技能解决两个问题，可以一起装：
+
+| 项目 | 回答的问题 | 管什么 | 不做什么 |
+|---|---|---|---|
+| **auto-export-intel**（本项目） | 这个市场**值不值得做** | 政策变化、出口结构、海外工厂、机会评分、内容分发 | 不替代单票风控、合同与法律审查 |
+| [car-export-risk-control](https://github.com/tindoreal-commits/car-export-risk-control) | 这一票**能不能做** | 62 条红线规则、发运前三闸（单证 / 税费 / 认证）、单票查核 | 不判断市场机会与资源配置 |
+
+**配合顺序**：先用情报排除不值得的市场与车型，再用风控过每一票的具体条款。
+
+> 一句话分工：**情报定方向，风控守底线。**
 
 ---
 
