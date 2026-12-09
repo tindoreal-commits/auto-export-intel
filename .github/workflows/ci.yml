@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 数据校验
+        run: python scripts/validate_data.py --strict
+
+      - name: 构建产物校验
+        run: python scripts/build_workbench.py --check
+
+      - name: 评分一致性
+        run: python scripts/score_markets.py --check
+
+      - name: Python 测试
+        run: python -m unittest discover -s tests -v
+
+      - name: 前端逻辑测试
+        run: node --test tests/core.test.mjs
+
+      - name: JS 语法检查
+        run: |
+          node --check src/core.js
+          for f in src/ui/*.js; do node --check "$f"; done
