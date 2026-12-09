@@ -3,7 +3,7 @@
 > 把「政策 → 数据 → 工厂 → 市场 → 内容」这条情报链，做成每天能跑一遍的工作台。
 > 一个可以直接双击打开的单文件看板 + 一套可被 AI agent 加载的情报方法论。
 
-[![CI](https://github.com/tindoreal-commits/auto-export-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/tindoreal-commits/auto-export-intel/actions/workflows/ci.yml)
+[![CI](https://github.com/tindoreal-commits/auto-export-intel-/actions/workflows/ci.yml/badge.svg)](https://github.com/tindoreal-commits/auto-export-intel-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](#环境)
 [![Node 20+](https://img.shields.io/badge/node-20%2B-339933.svg)](#环境)
@@ -63,7 +63,7 @@
 ### 方式二：作为 Agent Skill
 
 ```bash
-git clone https://github.com/tindoreal-commits/auto-export-intel.git
+git clone https://github.com/tindoreal-commits/auto-export-intel-.git
 ```
 
 | 环境 | 放置位置 |

@@ -3,7 +3,7 @@
 > A daily-driver intelligence workbench for Chinese automotive exports: policy → data → plants → markets → content.
 > A single-file offline dashboard plus a method an AI agent can load and follow.
 
-[![CI](https://github.com/tindoreal-commits/auto-export-intel/actions/workflows/ci.yml/badge.svg)](https://github.com/tindoreal-commits/auto-export-intel/actions/workflows/ci.yml)
+[![CI](https://github.com/tindoreal-commits/auto-export-intel-/actions/workflows/ci.yml/badge.svg)](https://github.com/tindoreal-commits/auto-export-intel-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![overview](assets/preview-overview.png)
@@ -23,7 +23,7 @@ It is also an **Agent Skill**: `SKILL.md` lives at the repo root and works with 
 ## Quick start
 
 ```bash
-git clone https://github.com/tindoreal-commits/auto-export-intel.git
+git clone https://github.com/tindoreal-commits/auto-export-intel-.git
 open auto-export-intel/assets/workbench.html      # macOS
 start auto-export-intel\assets\workbench.html     # Windows
 ```

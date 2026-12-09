@@ -15,7 +15,7 @@ git commit -m "feat: 汽车出口情报工作台 v1.0"
 
 # 在 GitHub 新建空仓库 auto-export-intel，不要勾 README / LICENSE / .gitignore
 git branch -M main
-git remote add origin https://github.com/tindoreal-commits/auto-export-intel.git
+git remote add origin https://github.com/tindoreal-commits/auto-export-intel-.git
 git push -u origin main
 ```
 
